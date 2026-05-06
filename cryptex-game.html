@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cryptex - تعدين الكريبتو</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dark: #B8860B;
+    --gold-glow: rgba(255, 215, 0, 0.4);
+    --bg-deep: #020408;
+    --bg-card: rgba(255,255,255,0.03);
+    --bg-card-hover: rgba(255,255,255,0.06);
+    --accent: #00F5FF;
+    --accent-glow: rgba(0, 245, 255, 0.3);
+    --green: #00FF88;
+    --red: #FF4466;
+    --text: #E8E8FF;
+    --text-dim: rgba(232,232,255,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,215,0,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(0,245,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(0,255,136,0.03) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: float-up linear infinite;
+    opacity: 0;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(var(--drift)); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 20px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px var(--gold-glow));
+  }
+  .level-badge {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .level-badge::before { content: '⭐'; }
+
+  /* ===== BALANCE CARD ===== */
+  .balance-card {
+    margin: 10px 20px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(0,245,255,0.04));
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .balance-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(255,215,0,0.03), transparent 60%);
+    animation: rotate-glow 8s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes rotate-glow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .balance-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .balance-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px var(--gold-glow), 0 0 60px rgba(255,215,0,0.2);
+    line-height: 1;
+    transition: all 0.1s;
+  }
+  .balance-amount.pulse {
+    animation: coin-pulse 0.15s ease-out;
+  }
+  @keyframes coin-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); text-shadow: 0 0 50px var(--gold-glow), 0 0 100px rgba(255,215,0,0.4); }
+    100% { transform: scale(1); }
+  }
+  .balance-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .balance-sub span { color: var(--green); font-weight: 700; }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 20px 14px;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-icon { font-size: 18px; margin-bottom: 4px; }
+  .stat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-name { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ===== ENERGY BAR ===== */
+  .energy-section {
+    margin: 0 20px 16px;
+  }
+  .energy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .energy-label { color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .energy-label::before { content: '⚡'; }
+  .energy-val { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--accent); font-weight: 700; }
+  .energy-bar-bg {
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(0,245,255,0.1);
+  }
+  .energy-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #0088FF);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    position: relative;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .energy-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 30px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { opacity: 0; }
+    50% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ===== MINE BUTTON ===== */
+  .mine-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 20px 20px;
+    position: relative;
+  }
+
+  .mine-btn-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+  }
+
+  /* Outer ring */
+  .mine-ring {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: conic-gradient(from 0deg, var(--gold), var(--accent), var(--gold)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    animation: spin-ring 6s linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes spin-ring {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .mine-ring-2 {
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,215,0,0.15);
+    animation: spin-ring 10s linear infinite reverse;
+  }
+
+  .mine-btn {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    background: radial-gradient(circle at 40% 35%, rgba(255,230,100,0.2), rgba(255,215,0,0.05) 50%, rgba(0,0,0,0.8));
+    box-shadow: 
+      0 0 40px rgba(255,215,0,0.15),
+      0 0 80px rgba(255,215,0,0.05),
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -2px 0 rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,215,0,0.3);
+    transition: all 0.08s;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .mine-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  .mine-btn:active {
+    transform: scale(0.93);
+    box-shadow: 
+      0 0 20px rgba(255,215,0,0.3),
+      0 0 60px rgba(255,215,0,0.1),
+      inset 0 2px 0 rgba(0,0,0,0.5),
+      inset 0 -1px 0 rgba(255,255,255,0.05);
+  }
+
+  .mine-btn-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 4px;
+  }
+
+  .mine-icon {
+    font-size: 64px;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.5));
+    animation: float-icon 3s ease-in-out infinite;
+    line-height: 1;
+    transition: transform 0.08s;
+  }
+  @keyframes float-icon {
+    0%, 100% { transform: translateY(0px) rotate(-5deg); }
+    50% { transform: translateY(-6px) rotate(5deg); }
+  }
+  .mine-btn:active .mine-icon { transform: scale(0.85) rotate(15deg); }
+
+  .mine-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px var(--gold-glow);
+  }
+  .mine-power {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .mine-power span { color: var(--green); }
+
+  /* Floating coins on click */
+  .float-coin {
+    position: fixed;
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    color: var(--gold);
+    font-size: 18px;
+    pointer-events: none;
+    animation: float-coin 0.9s ease-out forwards;
+    text-shadow: 0 0 10px var(--gold-glow);
+    z-index: 100;
+  }
+  @keyframes float-coin {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(0.5); }
+  }
+
+  /* ===== UPGRADES ===== */
+  .section-title {
+    padding: 0 20px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.08), transparent);
+  }
+
+  .upgrades-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .upgrade-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upgrade-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .upgrade-card:nth-child(1)::before { background: radial-gradient(circle at 50% 50%, rgba(255,215,0,0.08), transparent); }
+  .upgrade-card:nth-child(2)::before { background: radial-gradient(circle at 50% 50%, rgba(0,245,255,0.08), transparent); }
+  .upgrade-card:nth-child(3)::before { background: radial-gradient(circle at 50% 50%, rgba(0,255,136,0.08), transparent); }
+  .upgrade-card:nth-child(4)::before { background: radial-gradient(circle at 50% 50%, rgba(255,68,102,0.08), transparent); }
+
+  .upgrade-card:active::before { opacity: 1; }
+  .upgrade-card:active { transform: scale(0.97); border-color: rgba(255,215,0,0.2); }
+
+  .upgrade-card.maxed {
+    border-color: rgba(255,215,0,0.3);
+    background: linear-gradient(135deg, rgba(255,215,0,0.06), rgba(255,215,0,0.02));
+  }
+
+  .upgrade-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .upgrade-icon { font-size: 28px; }
+  .upgrade-lv {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+  .upgrade-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .upgrade-desc { font-size: 11px; color: var(--text-dim); margin-bottom: 10px; }
+  .upgrade-cost {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .upgrade-cost::before { content: '💰'; font-size: 12px; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    margin-top: auto;
+    padding: 16px 20px 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-dim);
+    font-size: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.04));
+    border-color: rgba(255,215,0,0.3);
+    color: var(--gold);
+  }
+  .nav-icon { font-size: 20px; }
+
+  /* ===== TOASTS ===== */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: rgba(0,255,136,0.15);
+    border: 1px solid rgba(0,255,136,0.3);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Ripple on mine btn */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 215, 0, 0.3);
+    transform: scale(0);
+    animation: ripple-out 0.6s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple-out {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* Sections */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Leaderboard */
+  .leaderboard {
+    padding: 0 20px;
+  }
+  .lb-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  .lb-rank {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    width: 28px;
+    text-align: center;
+  }
+  .lb-rank.gold { color: var(--gold); text-shadow: 0 0 10px var(--gold-glow); }
+  .lb-rank.silver { color: #C0C0C0; }
+  .lb-rank.bronze { color: #CD7F32; }
+  .lb-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 13px; font-weight: 700; }
+  .lb-coins { font-size: 11px; color: var(--gold); font-family: 'Orbitron', monospace; margin-top: 2px; }
+  .lb-you { font-size: 10px; color: var(--accent); font-weight: 600; }
+
+  /* Tasks */
+  .tasks-list { padding: 0 20px; }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .task-item:active { transform: scale(0.98); }
+  .task-item.done { opacity: 0.5; pointer-events: none; }
+  .task-icon { font-size: 24px; }
+  .task-info { flex: 1; }
+  .task-name { font-size: 13px; font-weight: 700; }
+  .task-reward { font-size: 11px; color: var(--gold); font-family: 'Orbitron', monospace; margin-top: 2px; }
+  .task-action {
+    font-size: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 10px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .task-item.done .task-action { background: rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.3); color: var(--green); }
+
+  /* Friends */
+  .friends-section { padding: 0 20px; }
+  .invite-card {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(0,245,255,0.05));
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 20px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .invite-title { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+  .invite-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+  .invite-reward { font-family: 'Orbitron', monospace; font-size: 22px; color: var(--gold); text-shadow: 0 0 20px var(--gold-glow); margin-bottom: 16px; }
+  .invite-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border: none;
+    border-radius: 14px;
+    color: #000;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+  }
+  .invite-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">CRYPTEX</div>
+    <div class="level-badge" id="levelBadge">المستوى 1</div>
+  </div>
+
+  <!-- PAGE: MINE -->
+  <div class="page active" id="page-mine">
+
+    <!-- BALANCE -->
+    <div class="balance-card">
+      <div class="balance-label">رصيدك من $CRTX</div>
+      <div class="balance-amount" id="balance">0</div>
+      <div class="balance-sub">+<span id="perHour">0</span> في الساعة تلقائياً</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-icon">⛏️</div>
+        <div class="stat-val" id="tapPower">1</div>
+        <div class="stat-name">قوة النقر</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">👥</div>
+        <div class="stat-val" id="friendsCount">0</div>
+        <div class="stat-name">الأصدقاء</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-val" id="rankDisplay">#247</div>
+        <div class="stat-name">ترتيبك</div>
+      </div>
+    </div>
+
+    <!-- ENERGY -->
+    <div class="energy-section">
+      <div class="energy-header">
+        <div class="energy-label">الطاقة</div>
+        <div class="energy-val"><span id="energyVal">500</span> / <span id="energyMax">500</span></div>
+      </div>
+      <div class="energy-bar-bg">
+        <div class="energy-bar-fill" id="energyBar" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- MINE BUTTON -->
+    <div class="mine-section">
+      <div class="mine-btn-wrap">
+        <div class="mine-ring-2"></div>
+        <div class="mine-ring"></div>
+        <button class="mine-btn" id="mineBtn">
+          <div class="mine-btn-inner">
+            <div class="mine-icon">⛏️</div>
+            <div class="mine-text">TAP TO EARN</div>
+            <div class="mine-power">+<span id="tapPowerBtn">1</span> $CRTX</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- UPGRADES -->
+    <div class="section-title">الترقيات</div>
+    <div class="upgrades-grid">
+      <div class="upgrade-card" onclick="upgrade(0)">
+        <div class="upgrade-top">
+          <div class="upgrade-icon">⛏️</div>
+          <div class="upgrade-lv" id="lv0">LV1</div>
+        </div>
+        <div class="upgrade-name">المعول الماسي</div>
+        <div class="upgrade-desc">يزيد قوة النقر</div>
+        <div class="upgrade-cost" id="cost0">500</div>
+      </div>
+      <div class="upgrade-card" onclick="upgrade(1)">
+        <div class="upgrade-top">
+          <div class="upgrade-icon">⚡</div>
+          <div class="upgrade-lv" id="lv1">LV1</div>
+        </div>
+        <div class="upgrade-name">البطارية الفائقة</div>
+        <div class="upgrade-desc">تزيد الطاقة القصوى</div>
+        <div class="upgrade-cost" id="cost1">1,000</div>
+      </div>
+      <div class="upgrade-card" onclick="upgrade(2)">
+        <div class="upgrade-top">
+          <div class="upgrade-icon">🔋</div>
+          <div class="upgrade-lv" id="lv2">LV1</div>
+        </div>
+        <div class="upgrade-name">الشاحن السريع</div>
+        <div class="upgrade-desc">تجديد الطاقة أسرع</div>
+        <div class="upgrade-cost" id="cost2">2,000</div>
+      </div>
+      <div class="upgrade-card" onclick="upgrade(3)">
+        <div class="upgrade-top">
+          <div class="upgrade-icon">🤖</div>
+          <div class="upgrade-lv" id="lv3">LV1</div>
+        </div>
+        <div class="upgrade-name">التعدين التلقائي</div>
+        <div class="upgrade-desc">تعدين بدون نقر</div>
+        <div class="upgrade-cost" id="cost3">5,000</div>
+      </div>
+    </div>
+
+  </div><!-- end page-mine -->
+
+  <!-- PAGE: LEADERBOARD -->
+  <div class="page" id="page-rank">
+    <div class="section-title" style="padding: 20px 20px 16px;">المتصدرون 🌍</div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
+
+  <!-- PAGE: TASKS -->
+  <div class="page" id="page-tasks">
+    <div class="section-title" style="padding: 20px 20px 16px;">المهام اليومية ✅</div>
+    <div class="tasks-list" id="tasksList"></div>
+  </div>
+
+  <!-- PAGE: FRIENDS -->
+  <div class="page" id="page-friends">
+    <div class="section-title" style="padding: 20px 20px 16px;">ادعُ أصدقاءك 👥</div>
+    <div class="friends-section">
+      <div class="invite-card">
+        <div class="invite-title">🎁 احصل على مكافأة</div>
+        <div class="invite-desc">ادعُ صديقاً واحصل كلاكما على عملات مجانية!</div>
+        <div class="invite-reward">+500 $CRTX</div>
+        <button class="invite-btn" onclick="inviteFriend()">📤 دعوة صديق</button>
+      </div>
+      <div style="text-align:center; color: var(--text-dim); font-size: 13px; padding: 20px;">
+        أصدقاؤك المدعوون: <span style="color:var(--gold); font-family:'Orbitron',monospace; font-weight:700;" id="friendsList">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-mine" onclick="switchPage('mine')">
+      <div class="nav-icon">⛏️</div>التعدين
+    </button>
+    <button class="nav-btn" id="nav-rank" onclick="switchPage('rank')">
+      <div class="nav-icon">🏆</div>المتصدرون
+    </button>
+    <button class="nav-btn" id="nav-tasks" onclick="switchPage('tasks')">
+      <div class="nav-icon">✅</div>المهام
+    </button>
+    <button class="nav-btn" id="nav-friends" onclick="switchPage('friends')">
+      <div class="nav-icon">👥</div>الأصدقاء
+    </button>
+  </div>
+
+</div><!-- end app -->
+
+<script>
+// ===== GAME STATE =====
+const state = {
+  balance: 0,
+  energy: 500,
+  energyMax: 500,
+  tapPower: 1,
+  autoMine: 0,
+  friends: 0,
+  level: 1,
+  upgrades: [
+    { name: 'معول', level: 1, baseCost: 500, effect: 'tap' },
+    { name: 'بطارية', level: 1, baseCost: 1000, effect: 'energy' },
+    { name: 'شاحن', level: 1, baseCost: 2000, effect: 'regen' },
+    { name: 'تلقائي', level: 1, baseCost: 5000, effect: 'auto' },
+  ],
+  regenRate: 1,
+  regenInterval: 3000,
+  tasks: [
+    { id: 0, name: 'انضم لقناتنا', icon: '📢', reward: 200, done: false },
+    { id: 1, name: 'العب 3 أيام متتالية', icon: '📅', reward: 500, done: false },
+    { id: 2, name: 'ادعُ 3 أصدقاء', icon: '👥', reward: 1000, done: false },
+    { id: 3, name: 'اجمع 10,000 عملة', icon: '💰', reward: 2000, done: false },
+    { id: 4, name: 'ارقِ معداتك 5 مرات', icon: '🔧', reward: 1500, done: false },
+  ],
+  upgradesDone: 0,
+};
+
+const levels = [
+  { min: 0, name: 'مبتدئ' },
+  { min: 5000, name: 'عامل منجم' },
+  { min: 25000, name: 'محترف' },
+  { min: 100000, name: 'ملك المناجم' },
+  { min: 500000, name: 'أسطورة الكريبتو' },
+];
+
+// ===== PARTICLES =====
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${Math.random() * 3 + 1}px;
+      height: ${Math.random() * 3 + 1}px;
+      animation-duration: ${Math.random() * 8 + 6}s;
+      animation-delay: ${Math.random() * 8}s;
+      --drift: ${(Math.random() - 0.5) * 80}px;
+      opacity: 0;
+    `;
+    if (Math.random() > 0.5) p.style.background = 'var(--accent)';
+    container.appendChild(p);
+  }
+}
+
+// ===== HELPERS =====
+function formatNum(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return Math.floor(n).toLocaleString('ar');
+}
+
+function showToast(msg, color = 'var(--green)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.color = color;
+  t.style.borderColor = color.replace(')', ',0.3)').replace('var(--', 'rgba(').replace(')', '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function spawnCoin(x, y, amount) {
+  const el = document.createElement('div');
+  el.className = 'float-coin';
+  el.textContent = `+${amount}`;
+  el.style.left = (x - 20) + 'px';
+  el.style.top = (y - 30) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function addRipple(btn, e) {
+  const rect = btn.getBoundingClientRect();
+  const size = 60;
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+// ===== RENDER =====
+function render() {
+  document.getElementById('balance').textContent = formatNum(state.balance);
+  document.getElementById('tapPower').textContent = state.tapPower;
+  document.getElementById('tapPowerBtn').textContent = state.tapPower;
+  document.getElementById('energyVal').textContent = Math.floor(state.energy);
+  document.getElementById('energyMax').textContent = state.energyMax;
+  document.getElementById('energyBar').style.width = (state.energy / state.energyMax * 100) + '%';
+  document.getElementById('perHour').textContent = formatNum(state.autoMine * 3600);
+  document.getElementById('friendsList').textContent = state.friends;
+  document.getElementById('friendsCount').textContent = state.friends;
+
+  // Level
+  let lv = 0;
+  for (let i = 0; i < levels.length; i++) {
+    if (state.balance >= levels[i].min) lv = i;
+  }
+  state.level = lv + 1;
+  document.getElementById('levelBadge').textContent = levels[lv].name;
+
+  // Upgrades
+  state.upgrades.forEach((u, i) => {
+    const cost = Math.floor(u.baseCost * Math.pow(1.8, u.level - 1));
+    document.getElementById(`lv${i}`).textContent = `LV${u.level}`;
+    document.getElementById(`cost${i}`).textContent = formatNum(cost);
+  });
+}
+
+// ===== MINE =====
+document.getElementById('mineBtn').addEventListener('click', function(e) {
+  if (state.energy < 1) {
+    showToast('⚡ الطاقة نفدت! انتظر قليلاً', 'var(--red)');
+    return;
+  }
+  state.energy = Math.max(0, state.energy - 1);
+  state.balance += state.tapPower;
+
+  // Animate balance
+  const balEl = document.getElementById('balance');
+  balEl.classList.remove('pulse');
+  void balEl.offsetWidth;
+  balEl.classList.add('pulse');
+
+  spawnCoin(e.clientX, e.clientY, state.tapPower);
+  addRipple(this, e);
+  checkTasks();
+  render();
+});
+
+// Touch support
+document.getElementById('mineBtn').addEventListener('touchstart', function(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  if (state.energy < 1) {
+    showToast('⚡ الطاقة نفدت! انتظر قليلاً', 'var(--red)');
+    return;
+  }
+  state.energy = Math.max(0, state.energy - 1);
+  state.balance += state.tapPower;
+  const balEl = document.getElementById('balance');
+  balEl.classList.remove('pulse');
+  void balEl.offsetWidth;
+  balEl.classList.add('pulse');
+  spawnCoin(t.clientX, t.clientY, state.tapPower);
+  checkTasks();
+  render();
+}, { passive: false });
+
+// ===== UPGRADES =====
+function upgrade(idx) {
+  const u = state.upgrades[idx];
+  const cost = Math.floor(u.baseCost * Math.pow(1.8, u.level - 1));
+  if (state.balance < cost) {
+    showToast(`تحتاج ${formatNum(cost)} $CRTX`, 'var(--red)');
+    return;
+  }
+  state.balance -= cost;
+  u.level++;
+  state.upgradesDone++;
+
+  if (u.effect === 'tap') {
+    state.tapPower = Math.ceil(state.tapPower * 1.5);
+    showToast(`⛏️ قوة النقر أصبحت ${state.tapPower}!`);
+  } else if (u.effect === 'energy') {
+    state.energyMax = Math.floor(state.energyMax * 1.4);
+    state.energy = Math.min(state.energy + 200, state.energyMax);
+    showToast(`⚡ الطاقة القصوى: ${state.energyMax}!`);
+  } else if (u.effect === 'regen') {
+    state.regenRate = Math.ceil(state.regenRate * 1.5);
+    showToast(`🔋 تجديد الطاقة أسرع!`);
+  } else if (u.effect === 'auto') {
+    state.autoMine += 0.5 * u.level;
+    showToast(`🤖 تعدين تلقائي: ${state.autoMine}/ث!`);
+  }
+  checkTasks();
+  render();
+}
+
+// ===== ENERGY REGEN =====
+setInterval(() => {
+  if (state.energy < state.energyMax) {
+    state.energy = Math.min(state.energyMax, state.energy + state.regenRate);
+    render();
+  }
+}, 3000);
+
+// ===== AUTO MINE =====
+setInterval(() => {
+  if (state.autoMine > 0) {
+    state.balance += state.autoMine;
+    render();
+  }
+}, 1000);
+
+// ===== PAGES =====
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`).classList.add('active');
+  if (name === 'rank') renderLeaderboard();
+  if (name === 'tasks') renderTasks();
+}
+
+// ===== LEADERBOARD =====
+const lbData = [
+  { name: 'أحمد العتيبي', icon: '🦁', coins: 2847392, you: false },
+  { name: 'سارة المنصور', icon: '🐯', coins: 1934821, you: false },
+  { name: 'خالد الزهراني', icon: '🦊', coins: 1203948, you: false },
+  { name: 'نورا القحطاني', icon: '🐺', coins: 987432, you: false },
+  { name: 'محمد العمري', icon: '🦅', coins: 743901, you: false },
+  { name: 'أنت', icon: '⭐', coins: null, you: true },
+  { name: 'فهد الدوسري', icon: '🐻', coins: 312847, you: false },
+  { name: 'ريم الشهري', icon: '🦋', coins: 198473, you: false },
+];
+
+function renderLeaderboard() {
+  const ranks = ['🥇', '🥈', '🥉'];
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = lbData.map((p, i) => {
+    const coins = p.you ? state.balance : p.coins;
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    return `
+      <div class="lb-item" style="${p.you ? 'border-color:rgba(255,215,0,0.3);background:rgba(255,215,0,0.05)' : ''}">
+        <div class="lb-rank ${rankClass}">${i < 3 ? ranks[i] : '#' + (i+1)}</div>
+        <div class="lb-avatar">${p.icon}</div>
+        <div class="lb-info">
+          <div class="lb-name">${p.name} ${p.you ? '<span class="lb-you">أنت</span>' : ''}</div>
+          <div class="lb-coins">${formatNum(coins)} $CRTX</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== TASKS =====
+function renderTasks() {
+  const list = document.getElementById('tasksList');
+  list.innerHTML = state.tasks.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}" onclick="completeTask(${t.id})">
+      <div class="task-icon">${t.icon}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-reward">+${formatNum(t.reward)} $CRTX</div>
+      </div>
+      <div class="task-action">${t.done ? '✅ تم' : 'ابدأ'}</div>
+    </div>
+  `).join('');
+}
+
+function completeTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task || task.done) return;
+
+  // Check conditions
+  if (id === 2 && state.friends < 3) { showToast('ادعُ 3 أصدقاء أولاً', 'var(--red)'); return; }
+  if (id === 3 && state.balance < 10000) { showToast('اجمع 10,000 عملة أولاً', 'var(--red)'); return; }
+  if (id === 4 && state.upgradesDone < 5) { showToast(`ارقِ ${5 - state.upgradesDone} مرات أخرى`, 'var(--red)'); return; }
+
+  task.done = true;
+  state.balance += task.reward;
+  showToast(`🎉 حصلت على ${formatNum(task.reward)} $CRTX!`);
+  render();
+  renderTasks();
+}
+
+function checkTasks() {
+  if (state.balance >= 10000) {
+    const t = state.tasks.find(t => t.id === 3);
+    if (t && !t.done) showToast('🎯 يمكنك إكمال مهمة اجمع 10K!', 'var(--gold)');
+  }
+}
+
+// ===== FRIENDS =====
+function inviteFriend() {
+  state.friends++;
+  state.balance += 500;
+  showToast('🎁 دعوة أُرسلت! +500 $CRTX');
+  render();
+}
+
+// ===== INIT =====
+createParticles();
+render();
+</script>
+</body>
+</html>
